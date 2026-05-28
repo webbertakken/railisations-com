@@ -174,6 +174,45 @@ dialog {
       inset 0 0 4px rgba(0, 0, 0, 0.6);
   }
 
+  /*
+   * Spine fade variants. The mask-image fades the spine into the
+   * page background where it meets a lessons cluster, matching the
+   * design's "timeline dissolves behind the hub" effect.
+   *
+   *  - `--fade-bottom` : segment is followed by a lessons cluster
+   *  - `--fade-top`    : segment follows a lessons cluster
+   *  - `--fade-both`   : segment is bracketed by clusters
+   *
+   * The border / box-shadow drop with the same gradient so the
+   * etched copper edge doesn't outlive the spine fill.
+   */
+  .copper-spine--fade-bottom {
+    mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  }
+
+  .copper-spine--fade-top {
+    mask-image: linear-gradient(to bottom, transparent 0%, black 30%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 30%);
+  }
+
+  .copper-spine--fade-both {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 25%,
+      black 75%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 25%,
+      black 75%,
+      transparent 100%
+    );
+  }
+
   .copper-connector {
     height: 4px;
     background: linear-gradient(180deg, #532b00 0%, #d98c45 50%, #532b00 100%);

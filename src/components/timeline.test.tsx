@@ -62,6 +62,33 @@ describe("Timeline", () => {
     }
   });
 
+  it("fades each event segment into its adjacent lessons cluster(s)", () => {
+    const { container } = render(<Timeline />);
+    const segments = Array.from(
+      container.querySelectorAll("[data-testid='event-segment']"),
+    );
+    expect(segments.length).toBeGreaterThanOrEqual(2);
+    // The very first segment never fades at the top - nothing precedes it.
+    expect(segments[0]?.getAttribute("data-fade-top")).toBe("false");
+    // The very last segment never fades at the bottom - the
+    // SuggestionPrompt is just editorial copy, not a hub.
+    expect(segments[segments.length - 1]?.getAttribute("data-fade-bottom")).toBe(
+      "false",
+    );
+    // Every other edge that touches a cluster should fade. With the
+    // current data (events, lessons, events, lessons, events) the
+    // first segment fades at bottom, the middle at both ends, the
+    // last at top.
+    expect(segments[0]?.getAttribute("data-fade-bottom")).toBe("true");
+    if (segments.length >= 3) {
+      expect(segments[1]?.getAttribute("data-fade-top")).toBe("true");
+      expect(segments[1]?.getAttribute("data-fade-bottom")).toBe("true");
+    }
+    expect(segments[segments.length - 1]?.getAttribute("data-fade-top")).toBe(
+      "true",
+    );
+  });
+
   it("only renders the brass-gear 'Lessons Learned' hub once across all clusters", () => {
     render(<Timeline />);
     const headings = screen.getAllByRole("heading", {

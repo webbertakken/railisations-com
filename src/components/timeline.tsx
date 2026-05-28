@@ -16,6 +16,10 @@ type EventBlock = {
   type: "event";
   items: ReadonlyArray<EventEntry>;
   startIndex: number;
+  /** Fade the spine into the lessons cluster directly above this segment. */
+  fadeTop: boolean;
+  /** Fade the spine into the lessons cluster directly below this segment. */
+  fadeBottom: boolean;
 };
 type LessonBlock = {
   type: "lesson";
@@ -51,11 +55,23 @@ function planBlocks(entries: ReadonlyArray<TimelineEntry>): ReadonlyArray<Block>
     }
   }
 
-  // Second pass: assign ordinals to each run.
-  for (const run of runs) {
+  // Second pass: assign ordinals + neighbour-aware fade flags.
+  for (let i = 0; i < runs.length; i++) {
+    const run = runs[i]!;
     if (run.type === "event") {
       const items = run.items as EventEntry[];
-      blocks.push({ type: "event", items, startIndex: eventCount });
+      // Fade an edge when a lessons cluster sits on the other side
+      // of it - that's the visual cue that the spine is dissolving
+      // into / re-emerging from the hub.
+      const fadeTop = i > 0 && runs[i - 1]!.type === "lesson";
+      const fadeBottom = i < runs.length - 1 && runs[i + 1]!.type === "lesson";
+      blocks.push({
+        type: "event",
+        items,
+        startIndex: eventCount,
+        fadeTop,
+        fadeBottom,
+      });
       eventCount += items.length;
     } else {
       const items = run.items as LessonEntry[];
@@ -96,6 +112,8 @@ export function Timeline() {
             key={`events-${idx}`}
             events={block.items}
             startIndex={block.startIndex}
+            fadeTop={block.fadeTop}
+            fadeBottom={block.fadeBottom}
           />
         ) : (
           <LessonsGrid

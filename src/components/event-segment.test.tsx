@@ -49,4 +49,58 @@ describe("EventSegment", () => {
     );
     expect(container.querySelector("#lesson-june-2021")).not.toBeNull();
   });
+
+  it("applies fade-bottom when a lessons cluster follows the segment", () => {
+    const { container } = render(
+      <EventSegment
+        events={[makeEvent("A", "Alpha")]}
+        startIndex={0}
+        fadeBottom
+      />,
+    );
+    const spines = container.querySelectorAll(".copper-spine");
+    expect(spines.length).toBe(2);
+    for (const spine of Array.from(spines)) {
+      expect(spine.className).toContain("copper-spine--fade-bottom");
+    }
+  });
+
+  it("applies fade-top when a lessons cluster precedes the segment", () => {
+    const { container } = render(
+      <EventSegment
+        events={[makeEvent("A", "Alpha")]}
+        startIndex={0}
+        fadeTop
+      />,
+    );
+    for (const spine of Array.from(container.querySelectorAll(".copper-spine"))) {
+      expect(spine.className).toContain("copper-spine--fade-top");
+    }
+  });
+
+  it("applies fade-both when the segment sits between two lessons clusters", () => {
+    const { container } = render(
+      <EventSegment
+        events={[makeEvent("A", "Alpha")]}
+        startIndex={0}
+        fadeTop
+        fadeBottom
+      />,
+    );
+    for (const spine of Array.from(container.querySelectorAll(".copper-spine"))) {
+      expect(spine.className).toContain("copper-spine--fade-both");
+      // The composite class wins; the single-edge variants are absent.
+      expect(spine.className).not.toMatch(/copper-spine--fade-top\b/);
+      expect(spine.className).not.toMatch(/copper-spine--fade-bottom\b/);
+    }
+  });
+
+  it("emits no fade modifier when neither side has a lessons cluster", () => {
+    const { container } = render(
+      <EventSegment events={[makeEvent("A", "Alpha")]} startIndex={0} />,
+    );
+    for (const spine of Array.from(container.querySelectorAll(".copper-spine"))) {
+      expect(spine.className).not.toContain("copper-spine--fade-");
+    }
+  });
 });
