@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TimelineRow } from "./timeline-row";
 
 const lesson = {
+  type: "event" as const,
   date: "JANUARY 2021",
   title: "Embrace the Initial Friction",
   desc: "The first lesson.",

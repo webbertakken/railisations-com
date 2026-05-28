@@ -46,8 +46,10 @@ test.describe("Copper Lessons timeline", () => {
     const search = page.getByRole("searchbox");
     await search.fill("agentic");
 
+    // "agentic" appears as a title substring on Agentic AI (score 100)
+    // and as a desc substring on later entries (score 30), so the
+    // top-ranked option is reliably Agentic AI.
     const options = page.getByRole("option");
-    await expect(options).toHaveCount(1);
     await expect(options.first()).toContainText("Agentic AI");
 
     await search.press("Enter");
@@ -138,11 +140,12 @@ test.describe("Copper Lessons timeline", () => {
     await page.goto("/privacy/");
     await page.getByRole("link", { name: "Railisations home" }).click();
     await page.waitForURL(/\/(\?.*)?$/);
-    // Home renders the lesson timeline.
-    await expect(page.getByRole("region", { name: /lessons timeline/i })).toBeVisible();
+    // Home renders the lesson timeline. The section is labelled by
+    // its editorial h2 ("... these key lessons ...").
+    await expect(page.getByRole("region", { name: /these key lessons/i })).toBeVisible();
   });
 
-  test("renders all 20 lesson dates and titles in chronological order", async ({ page }) => {
+  test("renders every event date + every entry title across the page", async ({ page }) => {
     await page.goto("/");
     // Scroll progressively so IntersectionObserver-driven entries all reveal.
     await page.evaluate(async () => {
@@ -160,17 +163,20 @@ test.describe("Copper Lessons timeline", () => {
         step();
       });
     });
-    for (const lesson of populated) {
-      // At least one (mobile OR desktop) copy of the title must be visible.
-      const titleCopies = page.getByRole("heading", { name: lesson.title });
+    // Every populated event AND lesson must render its title visibly.
+    for (const entry of populated) {
+      const titleCopies = page.getByRole("heading", { name: entry.title });
       await expect(titleCopies.first()).toBeAttached();
-      const dateCopies = page.getByText(lesson.date, { exact: true });
-      await expect(dateCopies.first()).toBeAttached();
-      // sanity: at least one variant is rendered as visible to users.
       const anyVisible = await titleCopies.evaluateAll((els) =>
         els.some((el) => (el as HTMLElement).offsetParent !== null),
       );
       expect(anyVisible).toBe(true);
+    }
+    // Events additionally surface their date label on the spine.
+    const events = populated.filter((e) => e.type === "event");
+    for (const event of events) {
+      const dateCopies = page.getByText(event.date, { exact: true });
+      await expect(dateCopies.first()).toBeAttached();
     }
   });
 

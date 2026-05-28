@@ -36,7 +36,7 @@ describe("searchLessons", () => {
 
   it("matches every lesson sharing a year", () => {
     const titles = searchLessons("2022", lessons).map((l) => l.title);
-    expect(titles).toEqual(["Image generation", "Conversational AI"]);
+    expect(titles).toEqual(["Image generation", "ReAct", "Conversational AI"]);
   });
 
   it("tolerates a single typo (insert / delete / substitute)", () => {
@@ -63,8 +63,8 @@ describe("searchLessons", () => {
 
   it("is stable for lessons of equal score (preserves source order)", () => {
     const tiny: ReadonlyArray<Lesson> = [
-      { date: "A", title: "alpha", desc: "x" },
-      { date: "B", title: "alpha", desc: "x" },
+      { type: "event", date: "A", title: "alpha", desc: "x" },
+      { type: "event", date: "B", title: "alpha", desc: "x" },
     ];
     const out = searchLessons("alpha", tiny);
     expect(out.map((l) => l.date)).toEqual(["A", "B"]);
@@ -72,9 +72,9 @@ describe("searchLessons", () => {
 
   it("ranks lessons of higher score above lower-score ones", () => {
     const mixed: ReadonlyArray<Lesson> = [
-      { date: "A", title: "alphabet", desc: "alpha is fun" }, // 100 + 30 = 130
-      { date: "B", title: "beta", desc: "alpha appears" }, // 30
-      { date: "C", title: "gamma", desc: "alpha alpha" }, // 30
+      { type: "event", date: "A", title: "alphabet", desc: "alpha is fun" }, // 100 + 30 = 130
+      { type: "event", date: "B", title: "beta", desc: "alpha appears" }, // 30
+      { type: "event", date: "C", title: "gamma", desc: "alpha alpha" }, // 30
     ];
     const out = searchLessons("alpha", mixed);
     expect(out.map((l) => l.date)).toEqual(["A", "B", "C"]);
@@ -82,8 +82,8 @@ describe("searchLessons", () => {
 
   it("skips placeholder rows with an empty title", () => {
     const withBlank: ReadonlyArray<Lesson> = [
-      { date: "Jun, 2021", title: "Code autocompletion", desc: "blah" },
-      { date: "", title: "", desc: "" },
+      { type: "event", date: "Jun, 2021", title: "Code autocompletion", desc: "blah" },
+      { type: "event", date: "", title: "", desc: "" },
     ];
     expect(searchLessons("", withBlank).map((l) => l.title)).toEqual([
       "Code autocompletion",

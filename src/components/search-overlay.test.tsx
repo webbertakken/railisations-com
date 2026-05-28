@@ -49,8 +49,10 @@ describe("SearchOverlay", () => {
     const onClose = vi.fn();
     render(<SearchOverlay open onClose={onClose} onSelect={onSelect} />);
     await user.type(screen.getByRole("searchbox"), "agentic");
-    const result = screen.getByRole("option");
-    await user.click(result);
+    // Multiple entries mention 'agentic'; the title match ranks first.
+    const results = screen.getAllByRole("option");
+    expect(results[0]).toBeDefined();
+    await user.click(results[0]!);
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect.mock.calls[0]?.[0].title).toBe("Agentic AI");
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -62,13 +64,13 @@ describe("SearchOverlay", () => {
     render(<SearchOverlay open onClose={noopClose} onSelect={onSelect} />);
     const input = screen.getByRole("searchbox");
     await user.type(input, "2022");
-    // Two lessons share 2022; the first is Image generation.
+    // Three events share 2022; first match by source order is Image generation.
     const firstActive = screen.getByRole("option", { selected: true });
     expect(firstActive.textContent).toContain("Image generation");
 
     await user.keyboard("{ArrowDown}");
     const newActive = screen.getByRole("option", { selected: true });
-    expect(newActive.textContent).toContain("Conversational AI");
+    expect(newActive.textContent).toContain("ReAct");
 
     await user.keyboard("{ArrowUp}");
     expect(screen.getByRole("option", { selected: true }).textContent).toContain(
