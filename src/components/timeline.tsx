@@ -16,7 +16,12 @@ type EventBlock = {
   type: "event";
   items: ReadonlyArray<EventEntry>;
   startIndex: number;
-  /** Fade the spine into the lessons cluster directly above this segment. */
+  /**
+   * Fade the spine at the top of this segment. Triggered when a
+   * lessons cluster sits above, or when this is the very first
+   * segment on the page (so the spine emerges from the editorial
+   * intro instead of starting with a hard edge).
+   */
   fadeTop: boolean;
   /**
    * Fade the spine at the bottom of this segment. Triggered when a
@@ -67,13 +72,16 @@ function planBlocks(entries: ReadonlyArray<TimelineEntry>): ReadonlyArray<Block>
       const items = run.items as EventEntry[];
       // Fade an edge when a lessons cluster sits on the other side -
       // that's the cue the spine is dissolving into / re-emerging
-      // from a hub. The very last event run also fades at its bottom
-      // so the timeline gracefully meets the editorial epilogue
-      // (SuggestionPrompt) instead of stopping with a hard edge.
-      const fadeTop = i > 0 && runs[i - 1]!.type === "lesson";
+      // from a hub. The very first event run also fades at its top
+      // (emerging from the editorial intro) and the last run fades
+      // at its bottom (into the SuggestionPrompt epilogue), so the
+      // timeline never starts or ends with a hard edge.
+      const isFirstRun = i === 0;
       const isLastRun = i === runs.length - 1;
+      const prevIsLesson = i > 0 && runs[i - 1]!.type === "lesson";
       const nextIsLesson =
         i < runs.length - 1 && runs[i + 1]!.type === "lesson";
+      const fadeTop = prevIsLesson || isFirstRun;
       const fadeBottom = nextIsLesson || isLastRun;
       blocks.push({
         type: "event",

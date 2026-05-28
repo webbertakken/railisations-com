@@ -13,6 +13,13 @@ async function main() {
     waitUntil: "networkidle",
   });
 
+  // Hero/intro -> Segment 1: spine emerges from behind the title.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({
+    path: "designs/snapshots/fade-intro-to-segment1.png",
+    clip: { x: 0, y: 0, width: 1280, height: 900 },
+  });
+
   // Segment 1 -> Cluster 1: spine fades into the gear hub.
   const hub = page.getByRole("heading", { level: 2, name: /lessons learned/i });
   await hub.scrollIntoViewIfNeeded();
