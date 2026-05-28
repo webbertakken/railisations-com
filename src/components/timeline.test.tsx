@@ -62,27 +62,28 @@ describe("Timeline", () => {
     }
   });
 
-  it("fades each event segment into its adjacent lessons cluster(s)", () => {
+  it("fades event segments into adjacent lessons clusters and the epilogue", () => {
     const { container } = render(<Timeline />);
     const segments = Array.from(
       container.querySelectorAll("[data-testid='event-segment']"),
     );
     expect(segments.length).toBeGreaterThanOrEqual(2);
-    // The very first segment never fades at the top - nothing precedes it.
+    // The very first segment never fades at the top - the editorial
+    // intro sits above it, not a hub.
     expect(segments[0]?.getAttribute("data-fade-top")).toBe("false");
-    // The very last segment never fades at the bottom - the
-    // SuggestionPrompt is just editorial copy, not a hub.
+    // The very last segment always fades at the bottom so the
+    // timeline dissolves into the SuggestionPrompt epilogue.
     expect(segments[segments.length - 1]?.getAttribute("data-fade-bottom")).toBe(
-      "false",
+      "true",
     );
-    // Every other edge that touches a cluster should fade. With the
-    // current data (events, lessons, events, lessons, events) the
-    // first segment fades at bottom, the middle at both ends, the
-    // last at top.
-    expect(segments[0]?.getAttribute("data-fade-bottom")).toBe("true");
+    // Every event segment (current data: events, lessons, events,
+    // lessons, events) fades at its bottom edge - either into a
+    // cluster or into the epilogue.
+    for (const segment of segments) {
+      expect(segment.getAttribute("data-fade-bottom")).toBe("true");
+    }
     if (segments.length >= 3) {
       expect(segments[1]?.getAttribute("data-fade-top")).toBe("true");
-      expect(segments[1]?.getAttribute("data-fade-bottom")).toBe("true");
     }
     expect(segments[segments.length - 1]?.getAttribute("data-fade-top")).toBe(
       "true",

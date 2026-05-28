@@ -44,6 +44,19 @@ async function main() {
     clip: { x: 0, y: 0, width: 1280, height: 900 },
   });
 
+  // Final segment -> editorial epilogue: spine dissolves before
+  // "The story continues" / "Have a lesson worth adding?".
+  const epilogue = page.getByRole("heading", {
+    level: 3,
+    name: /have a lesson worth adding/i,
+  });
+  await epilogue.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, -120));
+  await page.screenshot({
+    path: "designs/snapshots/fade-segment3-to-epilogue.png",
+    clip: { x: 0, y: 0, width: 1280, height: 900 },
+  });
+
   await browser.close();
   console.log("wrote fade snapshots");
 }
