@@ -103,8 +103,9 @@ export function LessonsGrid({
             className="hex-row"
           >
             {row.map((lesson, colIdx) => {
-              // Cumulative ordinal across rows AND across previous
-              // clusters (driven by startOrdinal).
+              // 0-based position within THIS cluster - drives both
+              // the hex's cumulative ordinal (paired with startOrdinal)
+              // and its entrance-cascade delay.
               const localOffset =
                 rows.slice(0, rowIdx).reduce((sum, r) => sum + r.length, 0) +
                 colIdx;
@@ -115,6 +116,7 @@ export function LessonsGrid({
                   lesson={lesson}
                   ordinal={ordinal}
                   id={lessonId(lesson.date)}
+                  staggerIndex={localOffset}
                 />
               );
             })}

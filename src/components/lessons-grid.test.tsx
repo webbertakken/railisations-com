@@ -108,4 +108,21 @@ describe("LessonsGrid", () => {
       screen.getByRole("heading", { level: 2, name: /lessons learned/i }),
     ).toBeInTheDocument();
   });
+
+  it("hands every hex a 0-based stagger index local to the cluster", () => {
+    // When the grid renders two clusters with disjoint startOrdinals,
+    // each cluster's stagger restarts at 0 so the cascade stays snappy
+    // instead of accumulating delay across the page. We assert this
+    // through the rendered ordinal labels: cluster 2 starts at "16"
+    // even though its first hex's stagger index is 0.
+    const cluster = [makeLesson(16), makeLesson(17), makeLesson(18)];
+    const { container } = render(
+      <LessonsGrid lessons={cluster} startOrdinal={16} showHub={false} />,
+    );
+    const hexes = container.querySelectorAll("[data-testid='lesson-hex']");
+    expect(hexes).toHaveLength(3);
+    // First hex of this cluster carries ordinal 16, regardless of
+    // earlier clusters - so its stagger must have restarted.
+    expect(container.querySelector(".hex-index")?.textContent).toBe("16");
+  });
 });

@@ -53,6 +53,17 @@ describe("LessonHex", () => {
     expect(article?.getAttribute("data-in-view")).toBe("true");
   });
 
+  it("accepts a staggerIndex prop without changing the rendered semantics", () => {
+    // The cascade delay lives inside the spring config; from the DOM
+    // the only observable difference vs. the default is that the
+    // component still renders the same title + ordinal.
+    const { getByText } = render(
+      <LessonHex lesson={lesson} ordinal={5} staggerIndex={4} />,
+    );
+    expect(getByText("05")).toBeInTheDocument();
+    expect(getByText("Ask it!")).toBeInTheDocument();
+  });
+
   it("renders an icon for every supported lesson icon identifier", () => {
     // Cycle through a representative set of icons; the lookup must
     // produce an svg for each so future icon additions keep the grid

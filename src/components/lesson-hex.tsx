@@ -53,25 +53,43 @@ export type LessonHexProps = {
   ordinal: number;
   /** Stable DOM id used by deep-links / search jump-to. */
   id?: string;
+  /**
+   * 0-based position within the parent cluster. Used to delay this
+   * hex's entrance spring so the cluster reveals as a quick cascade
+   * rather than all-at-once. Defaults to 0 (no stagger).
+   */
+  staggerIndex?: number;
 };
+
+// Per-hex stagger step. Tight on purpose: 15 hexes finish in ~525 ms
+// so the cascade reads as "snappy" rather than as a sequence the
+// reader has to wait through.
+const STAGGER_STEP_MS = 35;
 
 function pad2(n: number): string {
   return n < 10 ? `0${n}` : String(n);
 }
 
-export function LessonHex({ lesson, ordinal, id }: LessonHexProps) {
+export function LessonHex({
+  lesson,
+  ordinal,
+  id,
+  staggerIndex = 0,
+}: LessonHexProps) {
   const Icon = ICONS[lesson.icon];
   const reduced = useReducedMotion();
   const mounted = useMounted();
   const animate = mounted && !reduced;
   const { ref, inView } = useInView<HTMLElement>();
 
-  // Subtle opacity fade-in once the hex scrolls into view. Mirrors the
-  // LessonCard pattern so events + lessons share the same entrance
-  // language across the page.
+  // Snappy opacity fade once the hex scrolls into view, offset by the
+  // hex's position in its cluster so the grid lights up as a quick
+  // cascade. Pure opacity (no slide) keeps the entrance language in
+  // sync with the event timeline cards.
   const spring = useSpring({
     opacity: !animate || inView ? 1 : 0,
-    config: { tension: 320, friction: 26 },
+    delay: animate && inView ? staggerIndex * STAGGER_STEP_MS : 0,
+    config: { tension: 380, friction: 26 },
     immediate: !animate,
   });
 
