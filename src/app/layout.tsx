@@ -28,6 +28,17 @@ export const metadata: Metadata = {
       "Twenty lessons in a luminous copper timeline, presented for late-night reading.",
     type: "website",
   },
+  other: {
+    // The page is already painted in dark copper tones - tell the
+    // Dark Reader extension to leave the DOM alone. Without this lock,
+    // the extension injects data-darkreader-* attributes on every SVG
+    // <stop> after hydration, which trips React's hydration mismatch
+    // warning even though our SSR output is correct. Next.js's
+    // metadata API drops empty-string content values, so we use a
+    // non-empty token; Dark Reader only checks for the meta's
+    // presence, the content is ignored by the extension.
+    "darkreader-lock": "true",
+  },
 };
 
 export const viewport: Viewport = {
